@@ -16,7 +16,9 @@ async function authenticateToken(req, res, next) {
 
         req.user = {
             uid: decodedToken.uid,
-            email: decodedToken.email
+            email: decodedToken.email,
+            // Sem claim "role" o usuário é tratado como visualizador (menor privilégio).
+            role: decodedToken.role || "viewer"
         };
 
         next();

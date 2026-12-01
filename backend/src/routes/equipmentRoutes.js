@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middlewares/authenticateToken");
+const authorizeRoles = require("../middlewares/authorizeRoles");
 const {
     getAllEquipments,
     getEquipmentById,
@@ -14,8 +15,9 @@ router.use(authenticateToken);
 
 router.get("/", getAllEquipments);
 router.get("/:id", getEquipmentById);
-router.post("/", createEquipment);
-router.put("/:id", updateEquipment);
-router.delete("/:id", deleteEquipment);
+// Escrita restrita aos perfis admin e editor; leitura liberada a qualquer perfil.
+router.post("/", authorizeRoles("admin", "editor"), createEquipment);
+router.put("/:id", authorizeRoles("admin", "editor"), updateEquipment);
+router.delete("/:id", authorizeRoles("admin", "editor"), deleteEquipment);
 
 module.exports = router;

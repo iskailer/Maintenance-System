@@ -49,3 +49,22 @@ Pré-requisitos: Node.js 20 ou superior (com npm), um projeto no Supabase e um p
 4. Se usar `127.0.0.1`, adicione esse domínio em Firebase Console > Authentication > Settings > Authorized domains.
 
 A URL da API fica em `frontend/js/api.js` (`API_BASE_URL`).
+
+## Controle de acesso (perfis)
+
+Os perfis ficam nas custom claims do Firebase Authentication (claim `role`), sem alteração no banco:
+
+- `admin` (Administrador): gerencia perfis de usuários e tem CRUD completo de equipamentos.
+- `editor` (Editor): CRUD de equipamentos.
+- `viewer` (Visualizador): somente leitura. Usuários sem claim são tratados como `viewer`.
+
+O backend valida o perfil em cada requisição (`403` quando não permitido); o frontend apenas oculta os controles.
+
+Para criar o primeiro administrador (o usuário já deve existir no Firebase):
+
+```powershell
+cd backend
+npm run set-role -- email@exemplo.com admin
+```
+
+Depois, administradores escolhem o perfil dos demais em `/pages/users.html` (menu "Usuários"). O usuário afetado precisa sair e entrar novamente (ou recarregar a página) para aplicar o novo perfil. Rotas: `GET /users` (admin), `PUT /users/:uid/role` (admin) e `GET /users/me`.

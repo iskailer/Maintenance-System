@@ -2,6 +2,7 @@ import { signOut, onAuthStateChanged } from
 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
 import { auth } from "./firebase.js";
 import { apiRequest } from "./api.js";
+import { refreshUserRole, canEditEquipments, isAdmin, getRoleLabel } from "./auth-role.js";
 
 const logoutButton = document.getElementById("logoutButton");
 const userInfo = document.getElementById("userInfo");
@@ -36,6 +37,9 @@ const statusLabels = {
 let equipments = [];
 let editingId = null;
 let deletingId = null;
+let currentRole = "viewer";
+const roleBadge = document.getElementById("roleBadge");
+const navUsers = document.getElementById("navUsers");
 
 function showIn(element, message) {
     element.textContent = message;
@@ -68,6 +72,17 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
     userInfo.textContent = `Usuário: ${user.email}`;
+    try {
+        // Renova o token para refletir mudanças recentes de perfil.
+        currentRole = await refreshUserRole(user);
+    } catch (error) {
+        console.error("Falha ao obter o perfil:", error.code);
+        currentRole = "viewer";
+    }
+    roleBadge.textContent = `Perfil: ${getRoleLabel(currentRole)}`;
+    roleBadge.classList.remove("d-none");
+    btnNewEquipment.classList.toggle("d-none", !canEditEquipments(currentRole));
+    navUsers.classList.toggle("d-none", !isAdmin(currentRole));
     await loadEquipments();
 });
 
@@ -130,8 +145,13 @@ function renderTable() {
         row.appendChild(createCell(statusLabels[equipment.status] || equipment.status));
         row.appendChild(createCell(formatDate(equipment.acquisitionDate)));
         const actions = document.createElement("td");
-        actions.appendChild(createActionButton("Editar", "btn-outline-primary", "edit", equipment.id));
-        actions.appendChild(createActionButton("Excluir", "btn-danger", "delete", equipment.id));
+        if (canEditEquipments(currentRole)) {
+            actions.appendChild(createActionButton("Editar", "btn-outline-primary", "edit", equipment.id));
+            actions.appendChild(createActionButton("Excluir", "btn-danger", "delete", equipment.id));
+        } else {
+            actions.textContent = "-";
+            actions.classList.add("text-muted");
+        }
         row.appendChild(actions);
         equipmentsTable.appendChild(row);
     });

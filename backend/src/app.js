@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const equipmentRoutes = require("./routes/equipmentRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use(cors({
 app.use(express.json());
 
 app.use("/equipments", equipmentRoutes);
+app.use("/users", userRoutes);
 
 // Rota não encontrada.
 app.use((req, res) => {
