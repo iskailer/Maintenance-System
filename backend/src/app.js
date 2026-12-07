@@ -9,7 +9,7 @@ const app = express();
 const allowedOrigins = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
-    "https://maintenance-system-225ca.web.app/",
+    "https://maintenance-system-225ca.web.app",
     ...(process.env.CORS_ORIGINS || "")
         .split(",")
         .map((origin) => origin.trim())
